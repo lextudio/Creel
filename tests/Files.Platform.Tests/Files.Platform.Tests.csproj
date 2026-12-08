@@ -48,31 +48,31 @@
         <Compile Include="../../src/Files.App/ViewModels/UserControls/Previews/CodeLanguageMap.cs" Link="Previews/CodeLanguageMap.cs" />
         <Compile Include="../../src/Files.App/ViewModels/UserControls/Previews/PreviewCodeTokenizer.cs" Link="Previews/PreviewCodeTokenizer.cs" />
         <Compile Include="../../src/Files.App/ViewModels/UserControls/Previews/PreviewImageDecoder.cs" Link="Previews/PreviewImageDecoder.cs" />
-        <Compile Include="../../src/Files.App.Storage/Storables/Routes/*.cs" LinkBase="Storables/Routes" />
-        <Compile Include="../../src/Files.App.Storage/Ftp/FtpUrl.cs;../../src/Files.App.Storage/Ftp/FtpManager.cs;../../src/Files.App.Storage/Ftp/FtpStorableRoute.cs;../../src/Files.App.Storage/Ftp/FtpClientFactory.cs" LinkBase="Storables/Ftp" />
-        <Compile Include="../../src/Files.App/Data/Enums/FilesystemItemType.cs" Link="Storables/FilesystemItemType.cs" />
-        <Compile Include="../../src/Files.App/Utils/Storage/Helpers/IStorageItemWithPath.cs" Link="Storables/IStorageItemWithPath.cs" />
+        <Compile Include="../../src/Files.App.Storage/Storables/Routes/*.cs;../../external/Files/src/Files.App.Storage/Storables/Routes/*.cs" LinkBase="Storables/Routes" />
+        <Compile Include="../../src/Files.App.Storage/Ftp/FtpUrl.cs;../../external/Files/src/Files.App.Storage/Ftp/FtpManager.cs;../../src/Files.App.Storage/Ftp/FtpStorableRoute.cs;../../src/Files.App.Storage/Ftp/FtpClientFactory.cs" LinkBase="Storables/Ftp" />
+        <Compile Include="../../external/Files/src/Files.App/Data/Enums/FilesystemItemType.cs" Link="Storables/FilesystemItemType.cs" />
+        <Compile Include="../../external/Files/src/Files.App/Utils/Storage/Helpers/IStorageItemWithPath.cs" Link="Storables/IStorageItemWithPath.cs" />
         <Compile Include="../../src/Files.App/Utils/Storage/Helpers/StorableWithPath.cs" Link="Storables/StorableWithPath.cs" />
     </ItemGroup>
 
     <ItemGroup>
-        <Compile Include="../../src/Files.App/Utils/Storage/StorageBaseItems/IPasswordProtectedItem.cs" Link="Archives/IPasswordProtectedItem.cs" />
-        <Compile Include="../../src/Files.App/Utils/Storage/StorageBaseItems/StorageCredential.cs" Link="Archives/StorageCredential.cs" />
-        <Compile Include="../../src/Files.App.Storage/Archives/*.cs" LinkBase="Archives/Storables" />
-        <Compile Include="../../src/Files.Shared/Helpers/FileExtensionHelpers.cs" Link="Archives/FileExtensionHelpers.cs" />
+        <Compile Include="../../external/Files/src/Files.App/Utils/Storage/StorageBaseItems/IPasswordProtectedItem.cs" Link="Archives/IPasswordProtectedItem.cs" />
+        <Compile Include="../../external/Files/src/Files.App/Utils/Storage/StorageBaseItems/StorageCredential.cs" Link="Archives/StorageCredential.cs" />
+        <Compile Include="../../src/Files.App.Storage/Archives/*.cs;../../external/Files/src/Files.App.Storage/Archives/*.cs" LinkBase="Archives/Storables" />
+        <Compile Include="../../external/Files/src/Files.Shared/Helpers/FileExtensionHelpers.cs" Link="Archives/FileExtensionHelpers.cs" />
     </ItemGroup>
 
     <ItemGroup>
-        <Compile Include="../../src/Files.App/Utils/Serialization/ISettingsSerializer.cs" Link="Settings/ISettingsSerializer.cs" />
-        <Compile Include="../../src/Files.App/Utils/Serialization/IJsonSettingsSerializer.cs" Link="Settings/IJsonSettingsSerializer.cs" />
-        <Compile Include="../../src/Files.App/Utils/Serialization/IJsonSettingsDatabase.cs" Link="Settings/IJsonSettingsDatabase.cs" />
-        <Compile Include="../../src/Files.App/Utils/Serialization/Implementation/*.cs" LinkBase="Settings/Implementation" />
+        <Compile Include="../../external/Files/src/Files.App/Utils/Serialization/ISettingsSerializer.cs" Link="Settings/ISettingsSerializer.cs" />
+        <Compile Include="../../external/Files/src/Files.App/Utils/Serialization/IJsonSettingsSerializer.cs" Link="Settings/IJsonSettingsSerializer.cs" />
+        <Compile Include="../../external/Files/src/Files.App/Utils/Serialization/IJsonSettingsDatabase.cs" Link="Settings/IJsonSettingsDatabase.cs" />
+        <Compile Include="../../src/Files.App/Utils/Serialization/Implementation/*.cs;../../external/Files/src/Files.App/Utils/Serialization/Implementation/*.cs" LinkBase="Settings/Implementation" />
     </ItemGroup>
     <ItemGroup>
         <Compile Include="../../src/Files.App/Utils/FileTags/FileTagsDatabase.Desktop.cs" Link="Tags/FileTagsDatabase.Desktop.cs" />
         <Compile Include="../../src/Files.App/Utils/FileTags/FileTagsHelper.Desktop.cs" Link="Tags/FileTagsHelper.Desktop.cs" />
         <Compile Include="../../src/Files.App/Data/Items/ListedItem.FileTags.cs" Link="Tags/ListedItem.FileTags.cs" />
-        <Compile Include="../../src/Files.App/Utils/FileTags/TaggedFile.cs" Link="Tags/TaggedFile.cs" />
+        <Compile Include="../../external/Files/src/Files.App/Utils/FileTags/TaggedFile.cs" Link="Tags/TaggedFile.cs" />
         <Compile Include="../../src/Files.App/Helpers/Navigation/InFlightOpenGate.cs" Link="Navigation/InFlightOpenGate.cs" />
         <Compile Include="../../src/Files.App/Utils/Global/TimeMachineWatchList.cs" Link="Volumes/TimeMachineWatchList.cs" />
         <Compile Include="../../src/Files.App/Utils/Global/SpinClock.cs" Link="Volumes/SpinClock.cs" />

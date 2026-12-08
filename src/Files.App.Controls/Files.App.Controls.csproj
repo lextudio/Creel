@@ -1,0 +1,81 @@
+<!--  Copyright (c) Files Community. Licensed under the MIT License.  -->
+<Project Sdk="Uno.Sdk">
+
+    <!--  Sources shared with the Files fork (external/Files); Creel's own files sit beside this project  -->
+    <PropertyGroup>
+        <FilesSharedDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'external', 'Files', 'src', '$(MSBuildProjectName)'))</FilesSharedDir>
+    </PropertyGroup>
+    <ItemGroup>
+        <Compile Include="$(FilesSharedDir)**\*.cs" Exclude="$(FilesSharedDir)bin\**;$(FilesSharedDir)obj\**" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+    </ItemGroup>
+
+    <PropertyGroup>
+        <TargetFrameworks>$(WindowsTargetFramework);$(DesktopTargetFramework)</TargetFrameworks>
+        <Nullable>enable</Nullable>
+        <Configurations>Debug;Release</Configurations>
+        <Platforms>x86;x64;arm64</Platforms>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <DefineConstants>$(DefineConstants);OMNIBAR_DEBUG</DefineConstants>
+        <IsAotCompatible>true</IsAotCompatible>
+        <!--  Lets restore resolve the Windows TFM on Linux/macOS; only the net10.0-desktop target can be built there  -->
+        <EnableWindowsTargeting Condition="!$([MSBuild]::IsOSPlatform('Windows'))">true</EnableWindowsTargeting>
+        <!--  Uno.Sdk is only needed to understand the -desktop TFM; keep it from injecting implicit packages/single-project items  -->
+        <DisableImplicitUnoPackages>true</DisableImplicitUnoPackages>
+        <UnoSingleProject>false</UnoSingleProject>
+    </PropertyGroup>
+
+    <!--  Windows (WinAppSDK) target  -->
+    <PropertyGroup Condition="$(TargetFramework.Contains('-windows'))">
+        <TargetPlatformMinVersion>$(MinimalWindowsVersion)</TargetPlatformMinVersion>
+        <UseWinUI>true</UseWinUI>
+        <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="CommunityToolkit.WinUI.Extensions" />
+    </ItemGroup>
+
+    <ItemGroup Condition="$(TargetFramework.Contains('-windows'))">
+        <PackageReference Include="CommunityToolkit.Labs.WinUI.DependencyPropertyGenerator" />
+        <PackageReference Include="Microsoft.WindowsAppSDK" />
+        <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+        <PackageReference Include="Microsoft.Windows.CsWinRT" />
+    </ItemGroup>
+
+    <!--  Uno Platform (Skia desktop) target  -->
+    <PropertyGroup Condition="'$(TargetFramework)' == '$(DesktopTargetFramework)'">
+        <!--  The CommunityToolkit DependencyPropertyGenerator package is Windows-only (its generator emits nothing on Uno);
+              Uno/GeneratedDependencyProperty.cs declares the attribute and Files.Core.SourceGenerator provides the generator  -->
+        <FilesUnoDependencyProperty>true</FilesUnoDependencyProperty>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'$(TargetFramework)' == '$(DesktopTargetFramework)'">
+        <CompilerVisibleProperty Include="FilesUnoDependencyProperty" />
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(TargetFramework)' == '$(DesktopTargetFramework)'">
+        <PackageReference Include="Uno.WinUI" />
+    </ItemGroup>
+
+    <ItemGroup Condition="$(TargetFramework.Contains('-windows'))">
+        <PackageReference Update="Microsoft.WindowsAppSDK.AI" ExcludeAssets="all" />
+        <PackageReference Update="Microsoft.WindowsAppSDK.ML" ExcludeAssets="all" />
+        <PackageReference Update="Microsoft.WindowsAppSDK.Widgets" ExcludeAssets="all" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Files.Core.SourceGenerator\Files.Core.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    </ItemGroup>
+
+    <!--  Shared XAML pages, string resources and assets. DefaultItemExcludes is final here, so mirror it onto the fork's folder
+          (property functions escape semicolons, hence Unescape).  -->
+    <PropertyGroup>
+        <_FilesSharedExcludes>$(FilesSharedDir)bin\**;$(FilesSharedDir)obj\**;$([MSBuild]::Unescape('$(FilesSharedDir)$(DefaultItemExcludes.Trim(`;`).Replace(`;`, `;$(FilesSharedDir)`))'))</_FilesSharedExcludes>
+    </PropertyGroup>
+    <ItemGroup>
+        <Page Include="$(FilesSharedDir)**\*.xaml" Exclude="$(FilesSharedDir)App.xaml;$(_FilesSharedExcludes)" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+        <PRIResource Include="$(FilesSharedDir)**\*.resw" Exclude="$(_FilesSharedExcludes)" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+        <Content Include="$(FilesSharedDir)Assets\**" Exclude="$(FilesSharedDir)**\*.svg;$(FilesSharedDir)**\*.cs;@(Content);$(_FilesSharedExcludes)" Link="Assets\%(RecursiveDir)%(Filename)%(Extension)" />
+    </ItemGroup>
+
+</Project>

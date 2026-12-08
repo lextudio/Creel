@@ -1,0 +1,39 @@
+﻿<!--  Copyright (c) Files Community. Licensed under the MIT License.  -->
+<Project>
+  <PropertyGroup>
+
+    <!--  Generic properties  -->
+    <BaseTargetFramework>net10.0</BaseTargetFramework>
+    <TargetWindowsVersion>10.0.26100.0</TargetWindowsVersion>
+    <MinimalWindowsVersion>10.0.19041.0</MinimalWindowsVersion>
+    <WindowsSdkPackageVersion>10.0.26100.67-preview</WindowsSdkPackageVersion>
+    <WindowsTargetFramework>$(BaseTargetFramework)-windows$(TargetWindowsVersion)</WindowsTargetFramework>
+    <DesktopTargetFramework>$(BaseTargetFramework)-desktop</DesktopTargetFramework>
+    <!-- Opt-in (-p:FilesWin32Compat=true): compiles the leftover Win32 code on the desktop TFM against CsWin32 types, for inventory only. -->
+    <FilesWin32Compat Condition="'$(FilesWin32Compat)' == ''">false</FilesWin32Compat>
+    <!-- Desktop (Uno Skia) OS target: Linux (X11) or macOS (AppKit). Defaults to the host OS; override with -p:FilesDesktopOS=macOS. -->
+    <FilesDesktopOS Condition="'$(FilesDesktopOS)' == '' And $([MSBuild]::IsOSPlatform('OSX'))">macOS</FilesDesktopOS>
+    <FilesDesktopOS Condition="'$(FilesDesktopOS)' == ''">Linux</FilesDesktopOS>
+
+    <!--  Set the Linux-only Uno targets before NuGet imports Directory.Packages.props, including outer builds.  -->
+    <TargetFramework Condition="'$(UsingUnoSdk)' == 'true' And '$(MSBuildProjectName)' == 'Files.App.UnoVirtualization' And '$(TargetFramework)' == '' And '$(TargetFrameworks)' == ''">$(DesktopTargetFramework)</TargetFramework>
+    <TargetFrameworks Condition="'$(UsingUnoSdk)' == 'true' And '$(TargetFramework)' == '' And '$(TargetFrameworks)' == ''">$(DesktopTargetFramework)</TargetFrameworks>
+    <UseUnoWayland Condition="'$(FilesDesktopOS)' == 'Linux' And '$(UseUnoWayland)' == ''">true</UseUnoWayland>
+    <!--  One effective switch for the Linux desktop target; the build machine's OS is irrelevant.  -->
+    <FilesUseUnoWayland>false</FilesUseUnoWayland>
+    <FilesUseUnoWayland Condition="'$(UsingUnoSdk)' == 'true' And '$(UseUnoWayland)' == 'true' And '$(FilesDesktopOS)' == 'Linux' And ('$(TargetFramework)' == '$(DesktopTargetFramework)' Or ('$(TargetFramework)' == '' And '$(TargetFrameworks)' == '$(DesktopTargetFramework)')) And ('$(RuntimeIdentifier)' == '' Or $(RuntimeIdentifier.StartsWith('linux-')))">true</FilesUseUnoWayland>
+    <LangVersion>preview</LangVersion>
+    <!-- Uno's nullability annotations differ from WinUI's; keep nullable diagnostics as warnings on the Linux desktop build for now. -->
+    <WarningsAsErrors Condition="!$(TargetFramework.EndsWith('-desktop'))">nullable</WarningsAsErrors>
+
+    <!--  Use Microsoft.Testing.Platform  -->
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+
+    <!--  Use strict Roslyn compilation mode  -->
+    <Features>strict</Features>
+
+    <!--  Enable all C#/WinRT trimming and NativeAOT diagnostics  -->
+    <CsWinRTAotWarningLevel>3</CsWinRTAotWarningLevel>
+
+  </PropertyGroup>
+</Project>

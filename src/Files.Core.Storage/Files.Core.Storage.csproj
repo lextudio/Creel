@@ -1,0 +1,39 @@
+<!--  Copyright (c) Files Community. Licensed under the MIT License.  -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--  Sources shared with the Files fork (external/Files); Creel's own files sit beside this project  -->
+    <PropertyGroup>
+        <FilesSharedDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'external', 'Files', 'src', '$(MSBuildProjectName)'))</FilesSharedDir>
+    </PropertyGroup>
+    <ItemGroup>
+        <Compile Include="$(FilesSharedDir)**\*.cs" Exclude="$(FilesSharedDir)bin\**;$(FilesSharedDir)obj\**" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+    </ItemGroup>
+
+    <PropertyGroup>
+        <TargetFramework>$(BaseTargetFramework)</TargetFramework>
+        <Nullable>enable</Nullable>
+        <IsTrimmable>true</IsTrimmable>
+        <Configurations>Debug;Release</Configurations>
+        <Platforms>x86;x64;arm64</Platforms>
+        <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
+        <IsAotCompatible>true</IsAotCompatible>
+        <DisableRuntimeMarshalling>true</DisableRuntimeMarshalling>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="OwlCore.Storage" />
+    </ItemGroup>
+
+    <!--  Shared XAML pages, string resources and assets. DefaultItemExcludes is final here, so mirror it onto the fork's folder
+          (property functions escape semicolons, hence Unescape).  -->
+    <PropertyGroup>
+        <_FilesSharedExcludes>$(FilesSharedDir)bin\**;$(FilesSharedDir)obj\**;$([MSBuild]::Unescape('$(FilesSharedDir)$(DefaultItemExcludes.Trim(`;`).Replace(`;`, `;$(FilesSharedDir)`))'))</_FilesSharedExcludes>
+    </PropertyGroup>
+    <ItemGroup>
+        <Page Include="$(FilesSharedDir)**\*.xaml" Exclude="$(FilesSharedDir)App.xaml;$(_FilesSharedExcludes)" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+        <PRIResource Include="$(FilesSharedDir)**\*.resw" Exclude="$(_FilesSharedExcludes)" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+        <Content Include="$(FilesSharedDir)Assets\**" Exclude="$(FilesSharedDir)**\*.svg;$(FilesSharedDir)**\*.cs;@(Content);$(_FilesSharedExcludes)" Link="Assets\%(RecursiveDir)%(Filename)%(Extension)" />
+    </ItemGroup>
+
+</Project>

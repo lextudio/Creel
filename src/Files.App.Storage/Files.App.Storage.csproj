@@ -1,0 +1,80 @@
+<!--  Copyright (c) Files Community. Licensed under the MIT License.  -->
+<Project Sdk="Uno.Sdk">
+
+    <!--  Sources shared with the Files fork (external/Files); Creel's own files sit beside this project  -->
+    <PropertyGroup>
+        <FilesSharedDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'external', 'Files', 'src', '$(MSBuildProjectName)'))</FilesSharedDir>
+    </PropertyGroup>
+    <ItemGroup>
+        <Compile Include="$(FilesSharedDir)**\*.cs" Exclude="$(FilesSharedDir)bin\**;$(FilesSharedDir)obj\**" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+    </ItemGroup>
+
+    <PropertyGroup>
+        <TargetFrameworks>$(DesktopTargetFramework)</TargetFrameworks>
+        <!--  Linux-first: Windows TFM is not built; Windows/ is excluded from the desktop build  -->
+        <EnableWindowsTargeting Condition="!$([MSBuild]::IsOSPlatform('Windows'))">true</EnableWindowsTargeting>
+        <DisableImplicitUnoPackages>true</DisableImplicitUnoPackages>
+        <UnoSingleProject>false</UnoSingleProject>
+        <Nullable>enable</Nullable>
+        <IsTrimmable>true</IsTrimmable>
+        <Configurations>Debug;Release</Configurations>
+        <Platforms>x86;x64;arm64</Platforms>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <IsAotCompatible>true</IsAotCompatible>
+        <DisableRuntimeMarshalling>true</DisableRuntimeMarshalling>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Uno.WinUI" />
+        <PackageReference Include="FluentFTP" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    </ItemGroup>
+
+    <!--  Win32/WinRT-only storage implementation; not part of the Linux build  -->
+    <ItemGroup Condition="'$(FilesWin32Compat)' != 'true'">
+        <Compile Remove="Windows\**;$(FilesSharedDir)Windows\**" />
+        <Compile Remove="Legacy\HomeFolder\HomeFolder.cs;$(FilesSharedDir)Legacy\HomeFolder\HomeFolder.cs" />
+    </ItemGroup>
+
+    <!--  Transitional inventory mode (-p:FilesWin32Compat=true), see Files.App.csproj  -->
+    <ItemGroup Condition="'$(FilesWin32Compat)' == 'true'">
+        <Reference Include="Files.App.CsWin32">
+            <HintPath>..\Files.App.CsWin32\bin\x64\$(Configuration)\$(WindowsTargetFramework)\Files.App.CsWin32.dll</HintPath>
+        </Reference>
+    </ItemGroup>
+
+    <Target Name="BuildCsWin32ForCompat" BeforeTargets="ResolveAssemblyReferences" Condition="'$(FilesWin32Compat)' == 'true' And !$(TargetFramework.Contains('-windows'))">
+        <MSBuild Projects="..\Files.App.CsWin32\Files.App.CsWin32.csproj" Targets="Restore" Properties="Configuration=$(Configuration);Platform=x64;EnableWindowsTargeting=true;_FilesCompatRestore=true" RemoveProperties="TargetFramework;RuntimeIdentifier" />
+        <MSBuild Projects="..\Files.App.CsWin32\Files.App.CsWin32.csproj" Targets="Build" Properties="Configuration=$(Configuration);Platform=x64;EnableWindowsTargeting=true" RemoveProperties="TargetFramework;RuntimeIdentifier" />
+    </Target>
+
+    <!--  Uno.Sdk drops a root-level Windows/ folder from Compile on non-Windows targets; add it back late in compat mode  -->
+    <Target Name="AddWin32CompatSources" BeforeTargets="BeforeCompile;CoreCompile" Condition="'$(FilesWin32Compat)' == 'true'">
+        <ItemGroup>
+            <Compile Include="$(FilesSharedDir)Windows\**\*.cs" Link="Windows\%(RecursiveDir)%(Filename)%(Extension)" Exclude="**\*.Windows.cs" />
+        </ItemGroup>
+    </Target>
+
+    <!--  Windows-only sources (*.Windows.cs) never build for non-Windows TFMs, compat mode included  -->
+    <ItemGroup Condition="!$(TargetFramework.Contains('-windows'))">
+        <Compile Remove="**\*.Windows.cs;$(FilesSharedDir)**\*.Windows.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Files.Core.Storage\Files.Core.Storage.csproj" />
+        <ProjectReference Include="..\Files.Shared\Files.Shared.csproj" />
+        <ProjectReference Include="..\Files.Platform.Abstractions\Files.Platform.Abstractions.csproj" />
+    </ItemGroup>
+
+    <!--  Shared XAML pages, string resources and assets. DefaultItemExcludes is final here, so mirror it onto the fork's folder
+          (property functions escape semicolons, hence Unescape).  -->
+    <PropertyGroup>
+        <_FilesSharedExcludes>$(FilesSharedDir)bin\**;$(FilesSharedDir)obj\**;$([MSBuild]::Unescape('$(FilesSharedDir)$(DefaultItemExcludes.Trim(`;`).Replace(`;`, `;$(FilesSharedDir)`))'))</_FilesSharedExcludes>
+    </PropertyGroup>
+    <ItemGroup>
+        <Page Include="$(FilesSharedDir)**\*.xaml" Exclude="$(FilesSharedDir)App.xaml;$(_FilesSharedExcludes)" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+        <PRIResource Include="$(FilesSharedDir)**\*.resw" Exclude="$(_FilesSharedExcludes)" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+        <Content Include="$(FilesSharedDir)Assets\**" Exclude="$(FilesSharedDir)**\*.svg;$(FilesSharedDir)**\*.cs;@(Content);$(_FilesSharedExcludes)" Link="Assets\%(RecursiveDir)%(Filename)%(Extension)" />
+    </ItemGroup>
+
+</Project>

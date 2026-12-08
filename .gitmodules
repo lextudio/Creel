@@ -1,0 +1,4 @@
+[submodule "external/Files"]
+	path = external/Files
+	url = https://github.com/lextudio/Files.git
+	branch = creel/shared
